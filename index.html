@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CODING AGENTS</title>
+<style>
+:root {
+  --bg:#fff; --text:#17181b; --muted:#73767d; --subtle:#f5f5f5; --line:#e7e7e9;
+  --blue:#2563eb; --green:#0f9f63; --red:#bd3b3b; --black:#111;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace}
+body{min-width:1000px}
+a{color:inherit}
+button,input,select{font:inherit}
+.site{min-height:100vh}
+.top{height:52px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 18px;gap:22px;position:sticky;top:0;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);z-index:50}
+.logo{font-weight:800;letter-spacing:.02em}
+.logo span{color:var(--blue)}
+.nav{display:flex;height:100%;align-items:center;gap:18px}
+.nav button{border:0;background:none;padding:0;color:#70737a;cursor:pointer;height:100%;position:relative}
+.nav button.active{color:var(--text)}
+.nav button.active:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--text)}
+.topspacer{flex:1}
+.searchTrigger{border:0;background:none;color:#767981;cursor:pointer}
+.searchTrigger kbd{padding:1px 5px;border:1px solid #d9d9dc;border-radius:4px;color:#75777d;background:#fafafa}
+.how{border:1px solid #dedee1;border-radius:5px;background:#fff;padding:5px 8px;cursor:pointer}
+.main{padding:18px 18px 60px}
+.page{display:none}.page.active{display:block}
+.pageHead{display:flex;align-items:baseline;gap:18px;margin-bottom:14px}
+.pageTitle{font-size:17px;font-weight:700}
+.pageDesc{color:var(--muted);font-size:12px}
+.controls{display:flex;gap:6px;align-items:center;margin:10px 0 12px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.input{border:1px solid var(--line);background:#fff;border-radius:5px;padding:7px 9px;min-width:330px;outline:none}
+.input:focus{border-color:#aeb7c8}
+.ctl{border:1px solid var(--line);background:#fff;border-radius:5px;padding:7px 9px;cursor:pointer;color:#4f535a}
+.result{margin-left:auto;color:var(--muted);white-space:nowrap}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 9px}
+.chip{border:1px solid #dcdde0;border-radius:4px;padding:3px 6px;background:#fafafa;color:#555}
+.chip button{border:0;background:none;cursor:pointer;color:#888;padding:0 0 0 5px}
+.filterPanel{display:none;border-bottom:1px solid var(--line);padding:8px 0 12px}
+.filterPanel.open{display:block}
+.filterGrid{display:grid;grid-template-columns:repeat(5,minmax(140px,1fr));gap:7px}
+.filterGrid label{font-size:10px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.filterGrid select{border:1px solid var(--line);background:#fff;color:var(--text);padding:6px;border-radius:4px}
+.tableScroll{overflow:auto;border-top:1px solid var(--line);max-height:calc(100vh - 185px)}
+table{border-collapse:separate;border-spacing:0;min-width:3000px;width:max-content}
+th{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);font-size:10px;color:#70737a;font-weight:600;text-align:left;white-space:nowrap;padding:8px 9px;cursor:pointer;z-index:10}
+th:first-child{left:0;z-index:20;background:#fff}
+td{border-bottom:1px solid #ededee;padding:8px 9px;vertical-align:top;white-space:nowrap;max-width:320px}
+td.wrap{white-space:normal;min-width:180px;max-width:320px}
+tr:hover td{background:#fafafa}
+.agentName{color:var(--blue);text-decoration:none;font-weight:700;cursor:pointer}
+.codeName{color:#777;font-size:11px;margin-top:1px}
+.missing{color:#a2a3a7}
+.yn{color:var(--green)}
+.partial{color:#8b6a18}
+.url{color:var(--blue);text-decoration:none}
+.url:hover{text-decoration:underline}
+.check{accent-color:var(--blue)}
+.drawerWrap{position:fixed;inset:0;background:rgba(0,0,0,.22);display:none;z-index:70}
+.drawerWrap.open{display:block}
+.drawer{position:absolute;right:0;top:0;height:100%;width:min(760px,94vw);background:#fff;border-left:1px solid var(--line);overflow:auto}
+.drawerHeader{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;padding:16px 18px;z-index:2}
+.close{border:0;background:none;cursor:pointer;color:#777}
+.drawerTitle{font-size:16px;font-weight:700}.drawerSub{font-size:11px;color:var(--muted);margin-top:2px}
+.block{padding:14px 18px;border-bottom:1px solid var(--line)}
+.block h3{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#777;margin:0 0 9px}
+.kv{display:grid;grid-template-columns:190px 1fr;gap:14px;padding:5px 0}
+.kv .k{color:#81838a}.kv .v{white-space:pre-wrap;overflow-wrap:anywhere}
+.compareTable{min-width:1100px}
+.compareTable td:first-child,.compareTable th:first-child{position:sticky;left:0;background:#fff}
+.modalBack{position:fixed;inset:0;background:rgba(0,0,0,.22);display:none;align-items:center;justify-content:center;z-index:80}
+.modalBack.open{display:flex}
+.modal{width:min(760px,92vw);max-height:80vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:6px}
+.modalHead{display:flex;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+.help{padding:16px;color:#555}
+.help p{max-width:680px}
+.small{font-size:11px;color:var(--muted)}
+@media(max-width:1100px){body{min-width:0}.top{gap:12px}.subbrand{display:none}.filterGrid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="site">
+<header class="top">
+  <div class="logo">CODING AGENTS</div>
+  <div class="subbrand small">Open database of coding agents &amp; agent harnesses</div>
+  <nav class="nav">
+    <button class="active" data-page="agents">Agents</button>
+    <button data-page="compare">Compare</button>
+    <button data-page="benchmarks">Benchmarks</button>
+    <button data-page="about">About</button>
+  </nav>
+  <div class="topspacer"></div>
+  <button class="searchTrigger" id="searchFocus">Search <kbd>Ctrl F</kbd></button>
+  <button class="how" id="howBtn">How to use</button>
+</header>
+
+<main class="main">
+<section id="agents" class="page active">
+  <div class="pageHead">
+    <div class="pageTitle">Coding Agents &amp; Agent Harnesses</div>
+    <div class="pageDesc">Open database of coding agents and agent harnesses</div>
+  </div>
+  <div class="controls">
+    <input class="input" id="search" placeholder="Search" aria-label="Search">
+    <button class="ctl" id="filterBtn">Filter</button>
+    <select class="ctl" id="sort"><option value="">Sort</option></select>
+    <button class="ctl" id="columnsBtn">Columns</button>
+    <span class="result" id="result"></span>
+  </div>
+  <div id="chips" class="chips"></div>
+  <div id="filterPanel" class="filterPanel"></div>
+  <div class="tableScroll"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+</section>
+
+<section id="compare" class="page">
+  <div class="pageHead"><div class="pageTitle">Compare</div><div class="pageDesc">Side-by-side comparison of selected agents</div></div>
+  <div id="compareContent" style="overflow:auto"></div>
+</section>
+
+<section id="benchmarks" class="page">
+  <div class="pageHead"><div class="pageTitle">Benchmarks</div><div class="pageDesc">Benchmark evidence as supplied in the dataset</div></div>
+  <div style="overflow:auto"><table class="compareTable"><thead id="bthead"></thead><tbody id="btbody"></tbody></table></div>
+</section>
+
+<section id="about" class="page">
+  <div class="pageHead"><div class="pageTitle">About</div><div class="pageDesc">Dataset and interface methodology</div></div>
+  <div class="help">
+    <p>This directory uses the supplied table as its only source of truth. It does not research, infer, correct, normalize, or enrich values.</p>
+    <p>All supplied rows and all supplied columns are embedded directly in this standalone file. Search covers every field; filters are generated from values actually present; benchmark scores remain associated with their supplied model and configuration.</p>
+    <p id="validation" class="small"></p>
+  </div>
+</section>
+</main>
+</div>
+
+<div id="drawerWrap" class="drawerWrap">
+  <aside class="drawer">
+    <div class="drawerHeader">
+      <div><div id="drawerTitle" class="drawerTitle"></div><div id="drawerSub" class="drawerSub"></div></div>
+      <button class="close" id="closeDrawer">Close</button>
+    </div>
+    <div id="drawerBody"></div>
+  </aside>
+</div>
+
+<div id="helpModal" class="modalBack">
+  <div class="modal">
+    <div class="modalHead"><strong>How to use</strong><button class="close" id="closeHelp">Close</button></div>
+    <div class="help">
+      <p>Search every dataset field with the search box. Click a column heading to sort. Use Filter to combine values. Use Columns to show or hide fields.</p>
+      <p>Click an agent name to inspect the complete record. Select rows with the checkboxes to compare them.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const agents=[{"Agent / Harness": "AutoHand", "Type": "Coding Agent", "Official URL": "Official site", "GitHub": "GitHub", "Open Source": "Yes", "License": "Apache 2.0 + commercial restriction", "Interface": "CLI, VS Code, ACP, Zed, JetBrains", "Models": "200+", "Providers": "OpenRouter, OpenAI, Bedrock, Ollama", "Multi-Model": "Yes", "Local Models": "Yes", "Terminal": "Yes", "File Editing": "Yes", "Git": "Yes", "Browser": "Yes", "MCP": "Yes", "Memory": "Yes", "Planning": "Yes", "Sub-Agents": "Yes", "Deployment": "Local + Cloud", "Best For": "Fast self-extending coding workflows", "Key Differentiator": "Skills / extension ecosystem", "Limitations": "Small/new ecosystem; license restriction", "Pros": "Multi-provider; self-evolving skills; multi-language SDKs", "Cons": "Limited independent benchmarks; hosted tiers have usage limits", "Pricing": "Free BYOK; \\~$8/mo and \\~$39/mo hosted; Enterprise custom", "Benchmarks": "Not Found", "Benchmark Model": "—", "Benchmark Score": "—", "Benchmark Configuration": "—", "Benchmark Cost": "—", "Benchmark Source": "Research source"}, {"Agent / Harness": "Cline", "Type": "Coding Agent", "Official URL": "cline.bot", "GitHub": "github.com/cline/cline", "Open Source": "Yes", "License": "Apache 2.0", "Interface": "CLI, IDE, SDK, Web", "Models": "30+ provider/model options", "Providers": "30+ providers", "Multi-Model": "Yes", "Local Models": "Yes", "Terminal": "Yes", "File Editing": "Yes", "Git": "Not Verified", "Browser": "Yes", "MCP": "Yes", "Memory": "Not Verified", "Planning": "Yes", "Sub-Agents": "Yes", "Deployment": "Local + Cloud; VPC/on-prem/air-gapped", "Best For": "Autonomous IDE coding", "Key Differentiator": "Plan/Act workflow + broad provider support", "Limitations": "Token cost depends on model/use", "Pros": "5M+ installs; 30+ providers; zero inference markup; sub-agents", "Cons": "No fixed agent benchmark; BYOK costs unpredictable", "Pricing": "Free BYOK; Teams $20/user/mo; Enterprise custom", "Benchmarks": "SWE-bench Verified", "Benchmark Model": "Claude Opus 4.8", "Benchmark Score": "80.8%", "Benchmark Configuration": "Agent + model configuration", "Benchmark Cost": "Not Found", "Benchmark Source": "MorphLLM / benchmark sources"}, {"Agent / Harness": "Codex CLI", "Type": "Coding Agent", "Official URL": "OpenAI Codex", "GitHub": "github.com/openai/codex", "Open Source": "Yes", "License": "Apache 2.0", "Interface": "CLI, IDE, Desktop", "Models": "OpenAI models", "Providers": "OpenAI", "Multi-Model": "No\\*", "Local Models": "Not Verified", "Terminal": "Yes", "File Editing": "Yes", "Git": "Not Verified", "Browser": "Not Verified", "MCP": "Not Verified", "Memory": "Not Verified", "Planning": "Yes", "Sub-Agents": "Not Verified", "Deployment": "Local + Cloud", "Best For": "OpenAI/ChatGPT developers", "Key Differentiator": "Sandboxed execution + autonomy modes", "Limitations": "OpenAI-only model ecosystem; plan limits", "Pros": "Sandbox; multiple autonomy/effort modes; ChatGPT integration", "Cons": "Usage limits; terminal-first; no standalone inference", "Pricing": "CLI free; ChatGPT Free/Go $8/Plus $20/Pro $100–200; API usage-based", "Benchmarks": "Terminal-Bench 2.1", "Benchmark Model": "GPT-5.6 Sol", "Benchmark Score": "89.5%", "Benchmark Configuration": "xhigh reasoning; Terminus 2 harness", "Benchmark Cost": "Not Found", "Benchmark Source": "MorphLLM"}, {"Agent / Harness": "Deep Agents", "Type": "Agent Harness", "Official URL": "LangChain Deep Agents", "GitHub": "github.com/langchain-ai/deepagents", "Open Source": "Yes", "License": "MIT", "Interface": "SDK, CLI", "Models": "LangChain-supported models", "Providers": "LangChain providers", "Multi-Model": "Yes", "Local Models": "Not Verified", "Terminal": "Yes", "File Editing": "Yes", "Git": "Not Verified", "Browser": "Not Verified", "MCP": "Yes", "Memory": "Yes", "Planning": "Yes", "Sub-Agents": "Yes", "Deployment": "Local + Cloud", "Best For": "Building custom long-running agents", "Key Differentiator": "Explicitly a customizable harness", "Limitations": "Requires integration/tuning; not turnkey", "Pros": "Model-agnostic; sub-agents; memory; human approval", "Cons": "No strong standardized coding benchmark; LangChain familiarity needed", "Pricing": "Free/MIT; BYOK; optional LangSmith", "Benchmarks": "Terminal-Bench 2.0 / LangChain eval", "Benchmark Model": "Sonnet 4.5 / Nemotron-tuned", "Benchmark Score": "\\~42.65% / 0.86", "Benchmark Configuration": "Harness + model configuration", "Benchmark Cost": "$4.48/task for cited Nemotron eval", "Benchmark Source": "LangChain / TerminalBlog"}, {"Agent / Harness": "ForgeCode / Forge", "Type": "Coding Agent", "Official URL": "forgecode.dev", "GitHub": "GitHub", "Open Source": "Yes", "License": "MIT\\*", "Interface": "CLI", "Models": "300+", "Providers": "Multiple providers", "Multi-Model": "Yes", "Local Models": "Not Verified", "Terminal": "Yes", "File Editing": "Yes", "Git": "Yes", "Browser": "Not Verified", "MCP": "Yes", "Memory": "Not Verified", "Planning": "Not Verified", "Sub-Agents": "Yes", "Deployment": "Local + Cloud", "Best For": "Multi-model coding", "Key Differentiator": "Semantic indexing + multi-agent architecture", "Limitations": "Pricing/documentation less transparent", "Pros": "FORGE/MUSE/SAGE architecture; codebase indexing", "Cons": "Benchmark claim self-reported; pricing opaque", "Pricing": "Free tier; Pro $20/mo; Max $100/mo\\*", "Benchmarks": "TermBench 2.0", "Benchmark Model": "Not specified", "Benchmark Score": "No numeric score", "Benchmark Configuration": "Vendor claim", "Benchmark Cost": "Not Verified", "Benchmark Source": "ForgeCode"}, {"Agent / Harness": "Gemini CLI", "Type": "Coding Agent", "Official URL": "Gemini CLI", "GitHub": "github.com/google-gemini/gemini-cli", "Open Source": "Yes", "License": "Apache 2.0", "Interface": "CLI, VS Code", "Models": "Gemini", "Providers": "Google", "Multi-Model": "No\\*", "Local Models": "No / Not Verified", "Terminal": "Yes", "File Editing": "Yes", "Git": "Not Verified", "Browser": "Partial", "MCP": "Yes", "Memory": "Not Verified", "Planning": "Not Verified", "Sub-Agents": "Not Verified", "Deployment": "Local + Cloud / Cloud Shell", "Best For": "Google/Gemini developers", "Key Differentiator": "1M-token context + Google ecosystem", "Limitations": "Gemini ecosystem dependency", "Pros": "1M context; MCP; large OSS community", "Cons": "Free personal tier discontinued June 2026; quota fragmentation", "Pricing": "Free/API tiers; Pro \\~$19.99; Ultra \\~$99+; Code Assist plans", "Benchmarks": "SWE-bench Verified / Terminal-Bench 2.1", "Benchmark Model": "Gemini 3.1 Pro", "Benchmark Score": "80.6% / \\~70%", "Benchmark Configuration": "Agent-paired benchmark entries", "Benchmark Cost": "Not Found", "Benchmark Source": "MorphLLM / Artificial Analysis"}, {"Agent / Harness": "Goose", "Type": "Coding / General Agent", "Official URL": "Block Goose", "GitHub": "github.com/block/goose", "Open Source": "Yes", "License": "Apache 2.0", "Interface": "CLI, Desktop", "Models": "Multiple", "Providers": "25–30+ providers", "Multi-Model": "Yes", "Local Models": "Yes", "Terminal": "Yes", "File Editing": "Yes", "Git": "Not Verified", "Browser": "Not Verified", "MCP": "Yes", "Memory": "Not Verified", "Planning": "Not Verified", "Sub-Agents": "Not Verified", "Deployment": "Local + Cloud", "Best For": "Vendor-neutral agent workflows", "Key Differentiator": "Broad MCP ecosystem + local execution", "Limitations": "More setup; no fixed agent score", "Pros": "Offline/local; provider-neutral; Linux Foundation ecosystem", "Cons": "No first-party coding benchmark; manual model selection", "Pricing": "Free; BYOK; local $0", "Benchmarks": "Terminal-Bench v2.0\\*", "Benchmark Model": "Claude Opus 4.5", "Benchmark Score": "54.3% ± 2.6", "Benchmark Configuration": "Third-party aggregation", "Benchmark Cost": "Not Found", "Benchmark Source": "TerminalTrove"}, {"Agent / Harness": "Groq Code CLI", "Type": "Coding Agent / CLI Template", "Official URL": "Groq Code CLI", "GitHub": "GitHub", "Open Source": "Yes", "License": "MIT", "Interface": "CLI", "Models": "Groq open models", "Providers": "Groq", "Multi-Model": "Not Verified", "Local Models": "Not Verified", "Terminal": "Yes", "File Editing": "Yes", "Git": "Not Verified", "Browser": "Not Verified", "MCP": "Not Verified", "Memory": "Not Verified", "Planning": "Not Verified", "Sub-Agents": "Not Verified", "Deployment": "Local / API", "Best For": "Building a custom coding CLI", "Key Differentiator": "Minimal reference implementation + fast Groq inference", "Limitations": "Limited to Groq-hosted open models; starter-template positioning", "Pros": "Very fast inference; simple codebase", "Cons": "Not a mature production agent; no benchmark evidence", "Pricing": "Free CLI; Groq API free tier; paid usage from \\~$0.05/M input", "Benchmarks": "Not Found", "Benchmark Model": "—", "Benchmark Score": "—", "Benchmark Configuration": "—", "Benchmark Cost": "—", "Benchmark Source": "Research source"}, {"Agent / Harness": "Kilo Code", "Type": "Coding Agent", "Official URL": "kilo.ai", "GitHub": "GitHub", "Open Source": "Yes", "License": "MIT", "Interface": "VS Code, JetBrains, CLI", "Models": "500+", "Providers": "Multiple providers", "Multi-Model": "Yes", "Local Models": "Yes", "Terminal": "Yes", "File Editing": "Yes", "Git": "Not Verified", "Browser": "Not Verified", "MCP": "Yes", "Memory": "Not Verified", "Planning": "Yes", "Sub-Agents": "Yes", "Deployment": "Local + Cloud", "Best For": "Multi-model development", "Key Differentiator": "500+ models + Orchestrator/sub-agents", "Limitations": "Costs vary heavily by model; orchestration increases tokens", "Pros": "Multi-IDE; zero markup; sub-agent orchestration", "Cons": "No intrinsic SWE-bench score", "Pricing": "Free BYOK; Kilo Pass from $19/mo; KiloClaw/Teams additional", "Benchmarks": "SWE-bench Verified\\*", "Benchmark Model": "Claude Fable 5", "Benchmark Score": "**95.0%**\\*", "Benchmark Configuration": "Same underlying model result", "Benchmark Cost": "Not Found", "Benchmark Source": "MorphLLM"}, {"Agent / Harness": "Kimi Code CLI", "Type": "Coding Agent", "Official URL": "Kimi Code", "GitHub": "GitHub", "Open Source": "Yes", "License": "Apache 2.0\\*", "Interface": "CLI, ACP", "Models": "Kimi", "Providers": "Moonshot", "Multi-Model": "Yes", "Local Models": "Not Verified", "Terminal": "Yes", "File Editing": "Yes", "Git": "Not Verified", "Browser": "Not Confirmed", "MCP": "Yes", "Memory": "Not Verified", "Planning": "Yes", "Sub-Agents": "Yes", "Deployment": "Local", "Best For": "Kimi developers", "Key Differentiator": "Agent Swarm + MCP + 256K context", "Limitations": "Vendor-run benchmark evidence; separate billing products", "Pros": "Up to 100 parallel sub-agents; low model cost", "Cons": "Benchmark evidence mainly vendor-run", "Pricing": "Membership from $19/mo; API \\~$0.95/$4.00 per 1M tokens", "Benchmarks": "Kimi Code Bench v2", "Benchmark Model": "Kimi K2.7 Code", "Benchmark Score": "62.0", "Benchmark Configuration": "Thinking on; temp 1; top-p .95; 262K context; Kimi Code CLI", "Benchmark Cost": "Not Found", "Benchmark Source": "MarkTechPost / Moonshot"}, {"Agent / Harness": "Mistral Vibe", "Type": "Coding Agent", "Official URL": "Mistral Vibe", "GitHub": "GitHub", "Open Source": "Yes", "License": "Apache 2.0 / reported\\*", "Interface": "CLI, ACP, Web, VS Code", "Models": "Mistral", "Providers": "Mistral", "Multi-Model": "Limited", "Local Models": "Not Verified", "Terminal": "Yes", "File Editing": "Yes", "Git": "Yes", "Browser": "Not Verified", "MCP": "Not Verified", "Memory": "Not Verified", "Planning": "Implied", "Sub-Agents": "Yes\\*", "Deployment": "Local + Cloud", "Best For": "Mistral ecosystem", "Key Differentiator": "Multimodal input + agent profiles", "Limitations": "Strongest experience tied to Mistral ecosystem", "Pros": "Open-weight Devstral 2; multi-surface", "Cons": "Free plan limits; frontier self-hosting requires significant GPU resources", "Pricing": "Free; Pro $14.99/mo; Team $24.99/user/mo; API separate", "Benchmarks": "SWE-bench Verified", "Benchmark Model": "Devstral 2", "Benchmark Score": "72.2%", "Benchmark Configuration": "Model-level", "Benchmark Cost": "Not Found", "Benchmark Source": "Mistral / third-party research"}, {"Agent / Harness": "Nanocode", "Type": "Not Verified", "Official URL": "Not Verified", "GitHub": "Not Verified", "Open Source": "Not Verified", "License": "—", "Interface": "—", "Models": "—", "Providers": "—", "Multi-Model": "—", "Local Models": "—", "Terminal": "—", "File Editing": "—", "Git": "—", "Browser": "—", "MCP": "—", "Memory": "—", "Planning": "—", "Sub-Agents": "—", "Deployment": "—", "Best For": "—", "Key Differentiator": "—", "Limitations": "Name collision; canonical project not identified", "Pros": "—", "Cons": "—", "Pricing": "—", "Benchmarks": "Not Found", "Benchmark Model": "—", "Benchmark Score": "—", "Benchmark Configuration": "—", "Benchmark Cost": "—", "Benchmark Source": "—"}, {"Agent / Harness": "Nanocoder", "Type": "Coding Agent", "Official URL": "GitHub", "GitHub": "github.com/Nano-Collective/nanocoder", "Open Source": "Yes", "License": "MIT", "Interface": "CLI", "Models": "Ollama + OpenAI-compatible", "Providers": "Ollama / OpenAI-compatible", "Multi-Model": "Yes", "Local Models": "Yes", "Terminal": "Yes", "File Editing": "Not Verified", "Git": "Not Verified", "Browser": "Not Verified", "MCP": "Not Verified", "Memory": "Not Verified", "Planning": "Not Verified", "Sub-Agents": "Not Verified", "Deployment": "Local", "Best For": "Local-first/private coding", "Key Differentiator": "Local-first privacy", "Limitations": "Small ecosystem; limited features", "Pros": "Free; local/Ollama; privacy-first", "Cons": "No independent benchmark; several capabilities unverified", "Pricing": "Free; BYOK or $0 local", "Benchmarks": "Not Found", "Benchmark Model": "—", "Benchmark Score": "—", "Benchmark Configuration": "—", "Benchmark Cost": "—", "Benchmark Source": "GitHub / research"}, {"Agent / Harness": "Neovate Code", "Type": "Coding Agent", "Official URL": "Neovate Code", "GitHub": "GitHub", "Open Source": "Yes", "License": "MIT", "Interface": "CLI, beta VS Code / Zed\\*", "Models": "20+ providers / 400+ via OpenRouter", "Providers": "Multiple", "Multi-Model": "Yes", "Local Models": "Yes\\*", "Terminal": "Yes", "File Editing": "Yes", "Git": "Yes\\*", "Browser": "Not Verified", "MCP": "Yes\\*", "Memory": "Not Verified", "Planning": "Not Verified", "Sub-Agents": "Yes\\*", "Deployment": "Local", "Best For": "Extensible coding CLI", "Key Differentiator": "Lifecycle-hook/plugin architecture", "Limitations": "Smaller ecosystem; no benchmark", "Pros": "Deep extensibility; Ant Group engineering", "Cons": "No published benchmark; limited IDE integration", "Pricing": "Free BYOK", "Benchmarks": "Not Found", "Benchmark Model": "—", "Benchmark Score": "—", "Benchmark Configuration": "—", "Benchmark Cost": "—", "Benchmark Source": "Research source"}, {"Agent / Harness": "OpenCode", "Type": "Coding Agent", "Official URL": "opencode.ai", "GitHub": "github.com/anomalyco/opencode", "Open Source": "Yes", "License": "MIT", "Interface": "CLI, Desktop, Client/Server", "Models": "75+", "Providers": "Many providers", "Multi-Model": "Yes", "Local Models": "Yes", "Terminal": "Yes", "File Editing": "Yes", "Git": "Not Verified", "Browser": "Not Verified", "MCP": "Not Verified", "Memory": "Not Verified", "Planning": "Not Verified", "Sub-Agents": "Not Verified", "Deployment": "Local + Desktop + Remote", "Best For": "Provider-flexible terminal coding", "Key Differentiator": "Client/server architecture + provider flexibility", "Limitations": "No intrinsic benchmark; fast-changing ecosystem", "Pros": "Large OSS community; BYOK; 75+ models/providers", "Cons": "No official first-party benchmark", "Pricing": "Free/BYOK; OpenCode Go $10/mo; premium offerings reported", "Benchmarks": "SWE-bench Verified\\*", "Benchmark Model": "Claude Fable 5", "Benchmark Score": "**95.0%**\\*", "Benchmark Configuration": "Underlying model result", "Benchmark Cost": "Not Found", "Benchmark Source": "MorphLLM"}, {"Agent / Harness": "OpenHands", "Type": "Coding Agent / Agent Platform", "Official URL": "OpenHands", "GitHub": "github.com/All-Hands-AI/OpenHands", "Open Source": "Yes", "License": "MIT", "Interface": "Web, CLI, Docker, Cloud", "Models": "Model-agnostic / 100+ backends", "Providers": "Multiple", "Multi-Model": "Yes", "Local Models": "Yes", "Terminal": "Yes", "File Editing": "Yes", "Git": "Not Verified", "Browser": "Yes", "MCP": "Yes\\*", "Memory": "Not Verified", "Planning": "Not Verified", "Sub-Agents": "Yes", "Deployment": "Local + Cloud + Self-hosted", "Best For": "Autonomous software engineering", "Key Differentiator": "Sandboxed runtime + Agent Canvas", "Limitations": "Docker/ops overhead; score varies by model", "Pros": "Strong research presence; self-hosting; sandboxing", "Cons": "Different configurations produce very different results", "Pricing": "Free/self-hosted; Cloud/BYOK; Enterprise custom", "Benchmarks": "SWE-bench Verified", "Benchmark Model": "Claude Opus 4.5", "Benchmark Score": "77.6%", "Benchmark Configuration": "OpenHands harness + Claude Opus 4.5; pass\\@3", "Benchmark Cost": "Not Found", "Benchmark Source": "OpenHands / cited research"}, {"Agent / Harness": "Pi", "Type": "Coding Agent / Toolkit", "Official URL": "Pi", "GitHub": "GitHub", "Open Source": "Yes", "License": "MIT", "Interface": "CLI", "Models": "20+ providers", "Providers": "Multiple", "Multi-Model": "Yes", "Local Models": "Not Verified", "Terminal": "Yes", "File Editing": "Yes", "Git": "Not Verified", "Browser": "Not Verified", "MCP": "Not Verified", "Memory": "Not Verified", "Planning": "Not Verified", "Sub-Agents": "Not Verified", "Deployment": "Local", "Best For": "Developers wanting minimal/extensible agents", "Key Differentiator": "Minimal 4-tool core + extensibility", "Limitations": "No MCP/sub-agents/plan mode by default", "Pros": "Highly hackable; unified LLM API", "Cons": "Terminal-only; external sandbox required", "Pricing": "Free/BYOK; existing Claude/ChatGPT/Copilot subscriptions", "Benchmarks": "Internal 30-task evaluation", "Benchmark Model": "DeepSeek V4 Flash", "Benchmark Score": "66.7% (20/30)", "Benchmark Configuration": "Harness + model; hard 30-task set", "Benchmark Cost": "\\~$0.56 total / \\~$0.028 per success", "Benchmark Source": "Composio"}, {"Agent / Harness": "Qwen Code", "Type": "Coding Agent", "Official URL": "Qwen Code", "GitHub": "GitHub", "Open Source": "Yes", "License": "Apache 2.0", "Interface": "CLI", "Models": "Qwen + OpenAI-compatible endpoints", "Providers": "Multiple", "Multi-Model": "Yes\\*", "Local Models": "Yes\\*", "Terminal": "Yes", "File Editing": "Yes", "Git": "Not Verified", "Browser": "Not Verified", "MCP": "Not Verified", "Memory": "Not Verified", "Planning": "Not Verified", "Sub-Agents": "Not Verified", "Deployment": "Local + API", "Best For": "Qwen/open-weight coding", "Key Differentiator": "Gemini CLI-derived architecture + open-weight models", "Limitations": "Harness-specific benchmark unavailable", "Pros": "Free/open source; local/Ollama; low-cost model ecosystem", "Cons": "Reported scores vary; scores mostly model-level", "Pricing": "Free; BYOK; local; API \\~$0.11–$7.50/M depending model", "Benchmarks": "SWE-bench Verified / Pro\\*", "Benchmark Model": "Qwen3-Coder / Qwen 3.7 Max", "Benchmark Score": "69.6–80.4% / 60.6% Pro", "Benchmark Configuration": "Model-level, not harness-level", "Benchmark Cost": "Not Verified", "Benchmark Source": "OpenAIToolsHub / third-party"}, {"Agent / Harness": "VT Code", "Type": "Coding Agent", "Official URL": "GitHub", "GitHub": "github.com/vinhnx/vtcode", "Open Source": "Yes", "License": "MIT", "Interface": "CLI/TUI, ACP", "Models": "21–24+", "Providers": "Multiple", "Multi-Model": "Yes", "Local Models": "Yes", "Terminal": "Yes", "File Editing": "Yes", "Git": "Basic\\*", "Browser": "Not Verified", "MCP": "Yes", "Memory": "Not Verified", "Planning": "Not Verified", "Sub-Agents": "Not Verified", "Deployment": "Local", "Best For": "Security-focused coding", "Key Differentiator": "OS-native sandboxing + Rust + protocol support", "Limitations": "Small/newer project; limited benchmark/community", "Pros": "Security, sandboxing, MCP/ACP/A2A", "Cons": "No formal benchmark found", "Pricing": "Free/BYOK", "Benchmarks": "Not Found", "Benchmark Model": "—", "Benchmark Score": "—", "Benchmark Configuration": "—", "Benchmark Cost": "—", "Benchmark Source": "GitHub"}, {"Agent / Harness": "Continue", "Type": "Coding Agent / IDE Agent", "Official URL": "Continue", "GitHub": "GitHub", "Open Source": "Yes", "License": "Apache 2.0", "Interface": "VS Code, JetBrains", "Models": "100+", "Providers": "Multiple", "Multi-Model": "Yes", "Local Models": "Yes", "Terminal": "N/A", "File Editing": "Yes", "Git": "Not Verified", "Browser": "Not Verified", "MCP": "Not Verified", "Memory": "Not Verified", "Planning": "Yes", "Sub-Agents": "Not Verified", "Deployment": "Local + Cloud\\*", "Best For": "IDE/local-model coding", "Key Differentiator": "Deep IDE + local-model support", "Limitations": "Acquired by Cursor; standalone project discontinued", "Pros": "Broad provider/local model support", "Cons": "No future standalone updates; continuity issue", "Pricing": "Formerly free/BYOK; Hub discontinued", "Benchmarks": "Not Found", "Benchmark Model": "—", "Benchmark Score": "—", "Benchmark Configuration": "—", "Benchmark Cost": "—", "Benchmark Source": "Research source"}];
+const COLS=Object.keys(agents[0]||{});
+const BENCH=["Agent / Harness","Benchmarks","Benchmark Model","Benchmark Score","Benchmark Configuration","Benchmark Cost","Benchmark Source"];
+const GROUPS={
+  "Overview":["Agent / Harness","Type","Open Source","License"],
+  "Identity":["Agent / Harness","Type","Official URL","GitHub"],
+  "Interface":["Interface"],
+  "Models & Providers":["Models","Providers","Multi-Model","Local Models"],
+  "Capabilities":["Terminal","File Editing","Git","Browser","MCP","Memory","Planning","Sub-Agents"],
+  "Deployment":["Deployment"],
+  "Decision":["Best For","Key Differentiator","Limitations","Pros","Cons"],
+  "Pricing":["Pricing"],
+  "Benchmark Evidence":BENCH,
+  "Sources":["Official URL","GitHub","Benchmark Source"]
+};
+const state={q:"",filters:{},sort:"",dir:1,visible:new Set(COLS),selected:new Set()};
+
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const isMissing=v=>["Not Verified","Not Found","N/A","-",""].includes(String(v??""));
+function renderValue(v) {
+  const s=String(v??"");
+  if(isMissing(s)) return `<span class="missing">${esc(s)}</span>`;
+  if(["Yes","Yes*"].includes(s)) return `<span class="yn">${esc(s)}</span>`;
+  if(s==="Partial") return `<span class="partial">${esc(s)}</span>`;
+  if(/^https?:\/\//i.test(s)) return `<a class="url" href="${esc(s)}" target="_blank" rel="noopener noreferrer">${esc(s)}</a>`;
+  return esc(s);
+}
+function searchable(r){return COLS.map(k=>String(r[k]??"")).join(" ").toLowerCase()}
+function unique(k){return [...new Set(agents.map(r=>String(r[k]??"")))].filter(Boolean).sort((a,b)=>a.localeCompare(b))}
+function filtered() {
+  return agents.filter(r=>(
+    !state.q || searchable(r).includes(state.q.toLowerCase())
+  ) && Object.entries(state.filters).every(([k,v])=>!v||String(r[k]??"")===v));
+}
+function sorted() {
+  const a=filtered().slice();
+  if(!state.sort) return a;
+  const k=state.sort;
+  return a.sort((x,y)=>{
+    const A=String(x[k]??""),B=String(y[k]??"");
+    const am=isMissing(A),bm=isMissing(B);
+    if(am!==bm) return am?1:-1;
+    const an=parseFloat(A.replace(/[^0-9.-]/g,"")),bn=parseFloat(B.replace(/[^0-9.-]/g,""));
+    const c=!Number.isNaN(an)&&!Number.isNaN(bn) ? an-bn : A.localeCompare(B);
+    return c*state.dir;
+  });
+}
+function renderFilters(){
+  const keys=["Type","Open Source","License","Interface","Multi-Model","Local Models","Terminal","File Editing","Git","Browser","MCP","Memory","Planning","Sub-Agents","Deployment","Benchmarks"];
+  const el=document.getElementById("filterPanel");
+  el.innerHTML=`<div class="filterGrid">${keys.map(k=>`<label>${esc(k)}<select data-filter="${esc(k)}"><option value="">All</option>${unique(k).map(v=>`<option>${esc(v)}</option>`).join("")}</select></label>`).join("")}</div><div style="margin-top:8px"><button class="ctl" id="clearFilters">Clear all</button></div>`;
+  el.querySelectorAll("[data-filter]").forEach(s=>{s.value=state.filters[s.dataset.filter]||"";s.onchange=()=>{s.value?state.filters[s.dataset.filter]=s.value:delete state.filters[s.dataset.filter];render()}});
+  document.getElementById("clearFilters").onclick=()=>{state.filters={};render()};
+}
+function render(){
+  const rows=sorted(), cols=COLS.filter(k=>state.visible.has(k));
+  document.getElementById("sort").innerHTML='<option value="">Sort</option>'+COLS.map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join("");
+  document.getElementById("sort").value=state.sort;
+  document.getElementById("result").textContent=`Showing ${rows.length} of ${agents.length}`;
+  renderFilters();
+  document.getElementById("chips").innerHTML=Object.entries(state.filters).map(([k,v])=>`<span class="chip">${esc(k)}=${esc(v)} <button data-remove="${esc(k)}">×</button></span>`).join("");
+  document.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{delete state.filters[b.dataset.remove];render()});
+  document.getElementById("thead").innerHTML="<tr>"+cols.map(k=>`<th data-sort="${esc(k)}">${esc(k)} ${state.sort===k?(state.dir>0?"↑":"↓"):""}</th>`).join("")+"</tr>";
+  document.getElementById("tbody").innerHTML=rows.map(r=>{
+    const i=agents.indexOf(r);
+    return "<tr>"+cols.map(k=>{
+      if(k==="Agent / Harness") return `<td><input class="check" type="checkbox" data-check="${i}" ${state.selected.has(i)?"checked":""}> <span class="agentName" data-agent="${i}">${renderValue(r[k])}</span></td>`;
+      return `<td class="${["Best For","Key Differentiator","Limitations","Pros","Cons","Pricing","Benchmarks","Benchmark Configuration","Benchmark Cost","Benchmark Source"].includes(k)?"wrap":""}">${renderValue(r[k])}</td>`;
+    }).join("")+"</tr>";
+  }).join("");
+  document.querySelectorAll("[data-sort]").forEach(h=>h.onclick=()=>{const k=h.dataset.sort;if(state.sort===k)state.dir*=-1;else{state.sort=k;state.dir=1}render()});
+  document.querySelectorAll("[data-agent]").forEach(x=>x.onclick=()=>openDetail(+x.dataset.agent));
+  document.querySelectorAll("[data-check]").forEach(x=>x.onchange=()=>{const i=+x.dataset.check;x.checked?state.selected.add(i):state.selected.delete(i);updateCompare()});
+  renderBenchmarks();renderCompare();validate();
+}
+function openDetail(i){
+  const r=agents[i];
+  document.getElementById("drawerTitle").textContent=r["Agent / Harness"];
+  document.getElementById("drawerSub").textContent=r.Type;
+  document.getElementById("drawerBody").innerHTML=Object.entries(GROUPS).map(([g,keys])=>`<section class="block"><h3>${esc(g)}</h3>${[...new Set(keys)].map(k=>`<div class="kv"><div class="k">${esc(k)}</div><div class="v">${renderValue(r[k])}</div></div>`).join("")}</section>`).join("");
+  document.getElementById("drawerWrap").classList.add("open");
+}
+function renderCompare(){
+  const selected=[...state.selected].map(i=>agents[i]);
+  const el=document.getElementById("compareContent");
+  if(!selected.length){el.innerHTML='<div class="small">Select agents from the Agents table to compare them.</div>';return}
+  el.innerHTML=`<div style="overflow:auto"><table class="compareTable"><thead><tr><th>Field</th>${selected.map(r=>`<th>${renderValue(r["Agent / Harness"])}</th>`).join("")}</tr></thead><tbody>${COLS.map(k=>`<tr><td class="small">${esc(k)}</td>${selected.map(r=>`<td>${renderValue(r[k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+function updateCompare(){renderCompare()}
+function renderBenchmarks(){
+  const rows=agents.filter(r=>!isMissing(r["Benchmarks"])&&r["Benchmarks"]!=="—");
+  document.getElementById("bthead").innerHTML="<tr>"+BENCH.map(k=>`<th>${esc(k)}</th>`).join("")+"</tr>";
+  document.getElementById("btbody").innerHTML=rows.map(r=>"<tr>"+BENCH.map(k=>`<td>${renderValue(r[k])}</td>`).join("")+"</tr>").join("");
+}
+function page(name){
+  document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===name));
+  document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===name));
+  history.replaceState(null,"","#"+name);
+}
+function validate(){
+  const ids=agents.map(r=>r["Agent / Harness"]);
+  const dup=ids.filter((v,i)=>ids.indexOf(v)!==i);
+  const missing=agents.filter(r=>COLS.some(k=>!(k in r)));
+  const ok=agents.length===20&&COLS.length===32&&!dup.length&&!missing.length;
+  document.getElementById("validation").textContent=ok?`Validation passed: ${agents.length} rows × ${COLS.length} columns mapped.`:"Validation failed.";
+}
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>page(b.dataset.page));
+document.getElementById("search").oninput=e=>{state.q=e.target.value;render()};
+document.getElementById("searchFocus").onclick=()=>{document.getElementById("search").focus()};
+document.getElementById("filterBtn").onclick=()=>document.getElementById("filterPanel").classList.toggle("open");
+document.getElementById("sort").onchange=e=>{state.sort=e.target.value;state.dir=1;render()};
+document.getElementById("closeDrawer").onclick=()=>document.getElementById("drawerWrap").classList.remove("open");
+document.getElementById("drawerWrap").onclick=e=>{if(e.target.id==="drawerWrap")e.currentTarget.classList.remove("open")};
+document.getElementById("howBtn").onclick=()=>document.getElementById("helpModal").classList.add("open");
+document.getElementById("closeHelp").onclick=()=>document.getElementById("helpModal").classList.remove("open");
+document.getElementById("helpModal").onclick=e=>{if(e.target.id==="helpModal")e.currentTarget.classList.remove("open")};
+document.getElementById("columnsBtn").onclick=()=>{
+  const back=document.createElement("div");back.className="modalBack open";
+  back.innerHTML='<div class="modal"><div class="modalHead"><strong>Columns</strong><button class="close" id="x">Close</button></div><div class="help">'+COLS.map(k=>`<label style="display:block;padding:4px"><input type="checkbox" data-col="${esc(k)}" ${state.visible.has(k)?"checked":""}> ${esc(k)}</label>`).join("")+'</div></div>';
+  document.body.appendChild(back);
+  back.querySelector("#x").onclick=()=>back.remove();
+  back.onclick=e=>{if(e.target===back)back.remove()};
+  back.querySelectorAll("[data-col]").forEach(x=>x.onchange=()=>{x.checked?state.visible.add(x.dataset.col):state.visible.delete(x.dataset.col);render()});
+};
+window.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="f"){e.preventDefault();document.getElementById("search").focus()}if(e.key==="Escape"){document.getElementById("drawerWrap").classList.remove("open");document.getElementById("helpModal").classList.remove("open")}});
+render();
+page(location.hash.slice(1)||"agents");
+</script>
+</body>
+</html>
